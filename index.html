@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#07111f">
+<title>AEGIS-3 | Emergency Dispatch</title>
+<style>
+:root{--bg:#07111f;--panel:#101e30;--panel2:#14243a;--line:#263a52;--text:#e8f0fa;--muted:#91a5bc;--green:#35d49a;--red:#ff5263;--amber:#ffbd4a;--blue:#59a9ff}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 80% 0%,#132b43 0,transparent 35%),var(--bg);color:var(--text);font:14px/1.5 Inter,Segoe UI,Arial,sans-serif}
+header{display:flex;align-items:center;justify-content:space-between;padding:17px 4%;border-bottom:1px solid var(--line);background:#081421eF;position:sticky;top:0;z-index:5;backdrop-filter:blur(12px)}
+.brand{display:flex;gap:12px;align-items:center}.logo{width:42px;height:42px;border-radius:12px;background:linear-gradient(135deg,#1c8dff,#24d6a0);display:grid;place-items:center;font-size:22px;font-weight:900;color:#061525}.brand h1{font-size:17px;letter-spacing:1.4px;margin:0}.brand small{color:var(--muted);letter-spacing:1px}
+.statuses{display:flex;gap:9px;flex-wrap:wrap}.pill{border:1px solid var(--line);border-radius:30px;padding:6px 10px;color:var(--muted);font-size:11px}.pill b{color:var(--green)}
+main{max-width:1450px;margin:auto;padding:24px 4% 50px}.eyebrow{color:var(--green);font-size:11px;font-weight:800;letter-spacing:2px}.topline{display:flex;justify-content:space-between;align-items:end;gap:16px;margin-bottom:20px}.topline h2{margin:5px 0 0;font-size:26px}.clock{color:var(--muted);font-variant-numeric:tabular-nums}
+.grid{display:grid;grid-template-columns:1.4fr 1fr;gap:16px}.panel{background:linear-gradient(145deg,var(--panel),#0c1929);border:1px solid var(--line);border-radius:16px;padding:18px;min-width:0;box-shadow:0 12px 30px #0002}.panel h3{margin:0 0 14px;font-size:14px;letter-spacing:.6px}.panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}.panel-head h3{margin:0}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}.metric{padding:14px;background:var(--panel);border:1px solid var(--line);border-radius:13px}.metric span{display:block;color:var(--muted);font-size:11px}.metric strong{display:block;font-size:24px;margin-top:5px}.green{color:var(--green)}.red{color:var(--red)}.amber{color:var(--amber)}.blue{color:var(--blue)}
+.btn{border:0;border-radius:9px;padding:10px 13px;background:#203954;color:var(--text);font-weight:700;cursor:pointer;transition:.15s}.btn:hover{filter:brightness(1.2);transform:translateY(-1px)}.btn.primary{background:var(--blue);color:#061525}.btn.danger{background:var(--red);color:#22070b}.btn.success{background:var(--green);color:#062319}.btn.warn{background:var(--amber);color:#281900}.btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
+.actions{display:flex;gap:8px;flex-wrap:wrap}.incident{border-left:4px solid var(--red);background:#291a28;padding:14px;border-radius:10px;margin-bottom:14px}.incident strong{font-size:15px}.incident p{margin:5px 0;color:#d5c6ce}.muted{color:var(--muted)}.small{font-size:11px}
+.countdown{font-size:34px;font-weight:900;color:var(--amber);font-variant-numeric:tabular-nums}.countbox{text-align:center;padding:16px;background:#211f25;border:1px solid #59452b;border-radius:12px;margin:12px 0}
+.map{height:250px;border-radius:12px;border:1px solid var(--line);overflow:hidden;position:relative;background-color:#10283a;background-image:linear-gradient(35deg,transparent 46%,#31516a 47%,#31516a 49%,transparent 50%),linear-gradient(120deg,transparent 44%,#24445a 45%,#24445a 47%,transparent 48%),linear-gradient(90deg,#19364a 1px,transparent 1px),linear-gradient(#19364a 1px,transparent 1px);background-size:100% 100%,100% 100%,36px 36px,36px 36px}
+.map:after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 52% 48%,#ff526344,transparent 18%)}
+.pin{position:absolute;z-index:1;left:52%;top:46%;width:17px;height:17px;border-radius:50% 50% 50% 0;background:var(--red);transform:rotate(-45deg);box-shadow:0 0 0 8px #ff526322}
+.maplabel{position:absolute;z-index:2;left:12px;bottom:12px;background:#07111fe8;border:1px solid var(--line);padding:8px 10px;border-radius:8px}
+.vehicle{display:flex;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}.vehicle:last-child{border:0}.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--green);margin-right:7px}
+table{width:100%;border-collapse:collapse;font-size:12px}th,td{text-align:left;padding:11px 8px;border-bottom:1px solid var(--line)}th{color:var(--muted);font-weight:600}td{color:#dce7f4}.tablewrap{overflow:auto}
+.log{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}.log:last-child{border:0}.logtime{color:var(--muted);min-width:78px;font-size:11px}
+.hardware{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.hardware div{background:var(--panel2);padding:12px;border-radius:10px}.hardware b{display:block;font-size:16px}.hardware span{color:var(--muted);font-size:11px}
+.sms{white-space:pre-wrap;background:#06101b;border:1px solid var(--line);border-radius:10px;padding:13px;color:#b8d5ee;font:12px/1.7 ui-monospace,monospace;overflow-wrap:anywhere}
+footer{text-align:center;color:var(--muted);padding:24px;font-size:11px}
+.notice{border:1px solid #705a2e;background:#292417;color:#f4d89b;padding:12px;border-radius:10px;margin-top:16px;font-size:12px}
+@media(max-width:850px){.grid{grid-template-columns:1fr}.metrics{grid-template-columns:repeat(2,1fr)}header{align-items:flex-start;gap:12px;flex-direction:column}.topline{align-items:flex-start;flex-direction:column}.hardware{grid-template-columns:1fr 1fr}}
+@media(max-width:480px){main{padding:18px 4%}.panel{padding:14px}.topline h2{font-size:21px}.actions .btn{flex:1}.hardware{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+ <div class="brand"><div class="logo">A</div><div><h1>AEGIS-3</h1><small>EMERGENCY DISPATCH NETWORK</small></div></div>
+ <div class="statuses"><span class="pill">ESP32 <b>DEMO ONLINE</b></span><span class="pill">MPU6050 <b>SIMULATED</b></span><span class="pill">GPS <b>DEMO LOCK</b></span><span class="pill">GSM <b>DEMO READY</b></span></div>
+</header>
+<main>
+ <div class="topline"><div><div class="eyebrow">NIGHT-TIME ROAD SAFETY PLATFORM</div><h2>Incident Response Dashboard</h2></div><div class="clock" id="clock">--:--:--</div></div>
+ <section class="metrics">
+  <div class="metric"><span>MONITORED VEHICLES</span><strong class="green" id="vehicleCount">24</strong></div>
+  <div class="metric"><span>ACTIVE INCIDENTS</span><strong class="red" id="activeCount">0</strong></div>
+  <div class="metric"><span>SMS REDUNDANCY</span><strong class="blue">READY</strong></div>
+  <div class="metric"><span>NETWORK STATUS</span><strong class="green">ONLINE</strong></div>
+ </section>
+ <div class="grid">
+  <div class="panel">
+   <div class="panel-head"><h3>🚨 ACCIDENT DETECTION</h3><span class="pill" id="sensorState">NORMAL CRUISING</span></div>
+   <div class="incident" id="incidentCard">
+    <strong id="incidentTitle">No active accident detected</strong>
+    <p id="incidentDescription">Vehicle sensors are in normal demo state. Use the simulator to test event handling.</p>
+    <div class="small muted" id="incidentMeta">Waiting for sensor input</div>
+   </div>
+   <div class="countbox" id="countBox" hidden><div class="small amber">EMERGENCY DISPATCH IN</div><div class="countdown" id="countdown">00:15</div><div class="small muted">Cancel if this is a false alarm</div></div>
+   <div class="actions">
+    <button class="btn warn" onclick="simulate('bump')">Simulate pothole</button>
+    <button class="btn" onclick="simulate('brake')">Hard braking</button>
+    <button class="btn danger" onclick="simulate('crash')">Severe rollover</button>
+    <button class="btn success" id="confirmBtn" onclick="confirmCrash()" hidden>Confirm crash now</button>
+    <button class="btn" id="cancelBtn" onclick="cancelCrash()" hidden>I'm OK – cancel</button>
+    <button class="btn" onclick="resetDemo()">Reset demo</button>
+   </div>
+   <div class="notice">Demo mode: sensor values and emergency events are simulated in this browser. No real emergency service is contacted.</div>
+  </div>
+  <div class="panel">
+   <div class="panel-head"><h3>🛰️ GPS INCIDENT LOCATION</h3><span class="pill green">DEMO COORDINATES</span></div>
+   <div class="map"><div class="pin"></div><div class="maplabel"><b>Incident location</b><br><span class="small">12.7845° N, 77.8321° E</span></div></div>
+   <p class="muted small">National Highway 44 · Sample location for demonstration</p>
+   <div class="actions"><button class="btn primary" onclick="openMap()">Open location in Google Maps</button><button class="btn" onclick="copyCoords()">Copy coordinates</button></div>
+  </div>
+  <div class="panel">
+   <div class="panel-head"><h3>🚑 DISPATCH STATUS</h3><span class="pill" id="dispatchBadge">STANDBY</span></div>
+   <div class="vehicle"><span>Emergency unit</span><b id="unit">Not assigned</b></div>
+   <div class="vehicle"><span>Dispatch status</span><b id="dispatchStatus" class="green">Standby</b></div>
+   <div class="vehicle"><span>Estimated arrival</span><b id="eta">—</b></div>
+   <div class="vehicle"><span>Communication</span><b>SMS fallback demo</b></div>
+   <p class="muted small">A real dispatch integration requires an authorized emergency-service API or operator workflow.</p>
+  </div>
+  <div class="panel">
+   <div class="panel-head"><h3>📡 SENSOR TELEMETRY</h3><span class="pill">SIMULATED VALUES</span></div>
+   <div class="hardware">
+    <div><span>ACCELERATION</span><b id="gforce">1.0 G</b></div>
+    <div><span>ROLL ANGLE</span><b id="tilt">2°</b></div>
+    <div><span>GPS SATELLITES</span><b>8</b></div>
+    <div><span>GPS LATITUDE</span><b>12.7845</b></div>
+    <div><span>GPS LONGITUDE</span><b>77.8321</b></div>
+    <div><span>GSM SIGNAL</span><b>DEMO</b></div>
+   </div>
+  </div>
+  <div class="panel">
+   <div class="panel-head"><h3>🚗 MONITORED VEHICLES</h3><span class="pill green">3 SAMPLE VEHICLES</span></div>
+   <div class="vehicle"><div><b><span class="dot"></span>KA-01-AB-1092</b><div class="muted small">Truck freight · NH 44</div></div><b>68 km/h</b></div>
+   <div class="vehicle"><div><b><span class="dot"></span>TN-24-CX-8819</b><div class="muted small">Intercity logistics · Dharmapuri</div></div><b>52 km/h</b></div>
+   <div class="vehicle"><div><b><span class="dot"></span>KA-51-Z-9943</b><div class="muted small">Night commuter · Attibele</div></div><b>45 km/h</b></div>
+  </div>
+  <div class="panel">
+   <div class="panel-head"><h3>📲 EMERGENCY SMS PREVIEW</h3><span class="pill">NOT SENT</span></div>
+   <div class="sms" id="smsPayload">[AEGIS-3 DEMO ALERT]
+Status: No active incident
+Vehicle: DEMO-VEHICLE-01
+GPS: 12.7845, 77.8321
+Maps: https://maps.google.com/?q=12.7845,77.8321
+Note: Sample message only. No SMS sent.</div>
+   <div class="actions" style="margin-top:10px"><button class="btn" onclick="copySMS()">Copy SMS preview</button></div>
+  </div>
+ </div>
+ <section class="panel" style="margin-top:16px">
+  <div class="panel-head"><h3>🧾 INCIDENT & EVENT HISTORY</h3><button class="btn" onclick="clearHistory()">Clear history</button></div>
+  <div class="tablewrap"><table><thead><tr><th>TIME</th><th>EVENT</th><th>G-FORCE</th><th>TILT</th><th>STATUS</th></tr></thead><tbody id="history"><tr><td colspan="5" class="muted">No events yet. Run a simulation to create an event.</td></tr></tbody></table></div>
+ </section>
+ <section class="panel" style="margin-top:16px">
+  <h3>🛠️ EDGE HARDWARE RIG</h3>
+  <div class="hardware">
+   <div><span>MICROCONTROLLER</span><b>ESP32</b><span>Dual-core development board</span></div>
+   <div><span>ACCELEROMETER</span><b>MPU6050</b><span>6-axis motion sensor</span></div>
+   <div><span>GSM MODEM</span><b>SIM800L</b><span>SMS communication module</span></div>
+   <div><span>GPS MODULE</span><b>NEO-6M</b><span>Location receiver</span></div>
+   <div><span>POWER</span><b>LiPo 3.7V</b><span>With suitable regulated supply</span></div>
+   <div><span>PROCESSING</span><b>Local logic</b><span>Impact + tilt + confirmation window</span></div>
+  </div>
+ </section>
+</main>
+<footer>AEGIS-3 · Student prototype dashboard · All displayed telemetry is demonstration data</footer>
+<script>
+const LAT=12.7845,LON=77.8321;
+let timer=null,seconds=15,incidentActive=false,events=[];
+const $=id=>document.getElementById(id);
+function updateClock(){$('clock').textContent=new Date().toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'medium'});}
+updateClock();setInterval(updateClock,1000);
+function addEvent(name,g,tilt,status){
+ const time=new Date().toLocaleTimeString('en-IN');
+ events.unshift({time,name,g,tilt,status});renderHistory();
+}
+function renderHistory(){
+ $('history').innerHTML=events.length?events.map(e=>`<tr><td>${e.time}</td><td>${escapeHTML(e.name)}</td><td>${e.g}</td><td>${e.tilt}</td><td>${escapeHTML(e.status)}</td></tr>`).join(''):'<tr><td colspan="5" class="muted">No events yet.</td></tr>';
+}
+function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function simulate(type){
+ if(incidentActive){alert('An incident is already active. Cancel or reset it first.');return;}
+ if(type==='bump'){
+  $('gforce').textContent='2.2 G';$('tilt').textContent='3°';$('sensorState').textContent='BUMP FILTERED';
+  $('incidentTitle').textContent='Road bump detected – ignored';$('incidentDescription').textContent='Short acceleration spike without abnormal tilt. No emergency dispatch required.';$('incidentMeta').textContent='False-positive filter passed';
+  addEvent('Pothole / bump','2.2 G','3°','Ignored – normal tilt');return;
+ }
+ if(type==='brake'){
+  $('gforce').textContent='3.4 G';$('tilt').textContent='5°';$('sensorState').textContent='BRAKING FILTERED';
+  $('incidentTitle').textContent='Hard braking – ignored';$('incidentDescription').textContent='Deceleration detected, but rollover/tilt condition was not met.';$('incidentMeta').textContent='False-positive filter passed';
+  addEvent('Hard braking','3.4 G','5°','Ignored – normal tilt');return;
+ }
+ $('gforce').textContent='18.8 G';$('tilt').textContent='64°';$('sensorState').textContent='IMPACT DETECTED';$('sensorState').className='pill red';
+ $('incidentTitle').textContent='⚠ Severe impact signature detected';$('incidentDescription').textContent='High acceleration and abnormal tilt detected. Waiting for driver cancellation before demo dispatch.';
+ $('incidentMeta').textContent='Vehicle DEMO-VEHICLE-01 · GPS '+LAT+', '+LON;
+ $('countBox').hidden=false;$('cancelBtn').hidden=false;$('confirmBtn').hidden=false;
+ $('activeCount').textContent='1';incidentActive=true;seconds=15;updateCountdown();
+ addEvent('Severe rollover','18.8 G','64°','Awaiting confirmation');
+ timer=setInterval(()=>{seconds--;updateCountdown();if(seconds<=0){clearInterval(timer);dispatch();}},1000);
+ updateSMS('PENDING – waiting for driver response');
+}
+function updateCountdown(){$('countdown').textContent='00:'+String(seconds).padStart(2,'0');}
+function confirmCrash(){if(!incidentActive)return;clearInterval(timer);dispatch();}
+function cancelCrash(){
+ if(!incidentActive)return;clearInterval(timer);incidentActive=false;$('countBox').hidden=true;$('cancelBtn').hidden=true;$('confirmBtn').hidden=true;
+ $('activeCount').textContent='0';$('sensorState').textContent='FALSE ALARM CANCELLED';$('sensorState').className='pill';
+ $('incidentTitle').textContent='Driver confirmed safe';$('incidentDescription').textContent='The demo emergency alert was cancelled. No dispatch action was performed.';
+ $('incidentMeta').textContent='Cancellation recorded locally in this browser';$('dispatchBadge').textContent='CANCELLED';$('dispatchStatus').textContent='Cancelled';$('dispatchStatus').className='green';
+ addEvent('Driver cancelled alarm','18.8 G','64°','False alarm – cancelled');updateSMS('CANCELLED BY DRIVER');
+}
+function dispatch(){
+ incidentActive=false;$('countBox').hidden=true;$('cancelBtn').hidden=true;$('confirmBtn').hidden=true;$('activeCount').textContent='1';
+ $('sensorState').textContent='CRASH CONFIRMED';$('sensorState').className='pill red';
+ $('incidentTitle').textContent='🚑 Demo crash confirmed';$('incidentDescription').textContent='The 15-second confirmation window ended or the confirm button was pressed. Demo dispatch status updated locally.';
+ $('incidentMeta').textContent='Reference: AEGIS-DEMO-'+Date.now().toString().slice(-6);
+ $('dispatchBadge').textContent='DEMO DISPATCH';$('dispatchStatus').textContent='Simulated – not sent';$('dispatchStatus').className='amber';$('unit').textContent='AMB-DEMO-04';$('eta').textContent='6 min (sample)';
+ addEvent('Crash confirmed','18.8 G','64°','Simulated dispatch only');updateSMS('DEMO CONFIRMED – NO SMS SENT');
+}
+function updateSMS(status){
+ $('smsPayload').textContent=`[AEGIS-3 DEMO ALERT]\nStatus: ${status}\nVehicle: DEMO-VEHICLE-01\nTime: ${new Date().toLocaleString('en-IN')}\nG-Force: 18.8 G | Tilt: 64 deg\nGPS: ${LAT}, ${LON}\nMaps: https://maps.google.com/?q=${LAT},${LON}\nNote: Preview only. No emergency SMS or call was sent.`;
+}
+function resetDemo(){
+ clearInterval(timer);incidentActive=false;seconds=15;
+ $('countBox').hidden=true;$('cancelBtn').hidden=true;$('confirmBtn').hidden=true;$('activeCount').textContent='0';
+ $('gforce').textContent='1.0 G';$('tilt').textContent='2°';$('sensorState').textContent='NORMAL CRUISING';$('sensorState').className='pill';
+ $('incidentTitle').textContent='No active accident detected';$('incidentDescription').textContent='Vehicle sensors are in normal demo state. Use the simulator to test event handling.';$('incidentMeta').textContent='Waiting for sensor input';
+ $('dispatchBadge').textContent='STANDBY';$('dispatchStatus').textContent='Standby';$('dispatchStatus').className='green';$('unit').textContent='Not assigned';$('eta').textContent='—';
+ $('smsPayload').textContent='[AEGIS-3 DEMO ALERT]\nStatus: No active incident\nVehicle: DEMO-VEHICLE-01\nGPS: '+LAT+', '+LON+'\nMaps: https://maps.google.com/?q='+LAT+','+LON+'\nNote: Sample message only. No SMS sent.';
+}
+function openMap(){window.open(`https://www.google.com/maps?q=${LAT},${LON}`,'_blank','noopener');}
+async function copyCoords(){copyText(`${LAT}, ${LON}`,'Coordinates copied');}
+async function copySMS(){copyText($('smsPayload').textContent,'SMS preview copied');}
+async function copyText(value,msg){try{await navigator.clipboard.writeText(value);alert(msg);}catch(e){alert('Copy not available in this browser. Please select and copy the text manually.');}}
+function clearHistory(){events=[];renderHistory();}
+</script>
+</body>
+</html>
